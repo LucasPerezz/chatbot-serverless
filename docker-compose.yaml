@@ -4,9 +4,6 @@ services:
     ports:
       - "8000:8000"
     command: "-jar DynamoDBLocal.jar -sharedDb -inMemory"
-
-  # Crea la tabla ChatSessions y termina. Hace falta porque dynamodb-local corre
-  # con -inMemory: la tabla se pierde en cada `docker compose down`.
   table-init:
     image: amazon/aws-cli:latest
     entrypoint: ["/bin/sh", "-c"]
@@ -18,14 +15,11 @@ services:
     command:
       - |
         set -e
-        # depends_on solo espera a que el contenedor arranque, no a que DynamoDB
-        # acepte conexiones (no hay healthcheck), así que reintentamos.
         until aws dynamodb list-tables --endpoint-url http://dynamodb-local:8000 > /dev/null 2>&1; do
           echo "[table-init] esperando a dynamodb-local..."
           sleep 1
         done
 
-        # Idempotente: se puede correr `docker compose up` las veces que haga falta.
         if aws dynamodb describe-table --endpoint-url http://dynamodb-local:8000 \
              --table-name ChatSessions > /dev/null 2>&1; then
           echo "[table-init] ChatSessions ya existe, no se hace nada"
