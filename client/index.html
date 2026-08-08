@@ -1,0 +1,522 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Supervielle · Asistente virtual</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Manrope:wght@700;800&display=swap"
+      rel="stylesheet"
+    />
+    <style>
+      :root {
+        --primary: #821642;
+        --primary-dark: #5e0f30;
+        --accent: #ee2527;
+        --ink: #262626;
+        --muted: #6b6b6b;
+        --paper: #fafafa;
+        --panel: #f2edef;
+        --border: #e6e1e3;
+        --error-ink: #b31517;
+      }
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        margin: 0;
+        font-family:
+          "Inter",
+          -apple-system,
+          "Segoe UI",
+          Roboto,
+          sans-serif;
+        background: var(--paper);
+        color: var(--ink);
+        height: 100vh;
+        display: flex;
+        flex-direction: column;
+      }
+      header {
+        background: var(--primary);
+        color: #fff;
+        padding: 16px 24px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 16px;
+        flex-wrap: wrap;
+      }
+      .brand-name {
+        font-family: "Manrope", sans-serif;
+        font-weight: 800;
+        font-size: 20px;
+        letter-spacing: -0.01em;
+        display: block;
+      }
+      .brand-sub {
+        font-size: 12px;
+        color: rgba(255, 255, 255, 0.75);
+        display: block;
+        margin-top: 2px;
+      }
+      .controls {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        flex-wrap: wrap;
+      }
+      .env-switch {
+        position: relative;
+        display: inline-flex;
+        background: rgba(255, 255, 255, 0.14);
+        border: 1px solid rgba(255, 255, 255, 0.25);
+        border-radius: 8px;
+        padding: 2px;
+      }
+      .env-switch::before {
+        content: "";
+        position: absolute;
+        top: 2px;
+        left: 2px;
+        width: calc(50% - 2px);
+        height: calc(100% - 4px);
+        background: #fff;
+        border-radius: 6px;
+        transition: transform 0.2s ease;
+      }
+      .env-switch[data-active="prod"]::before {
+        transform: translateX(100%);
+      }
+      .env-btn {
+        position: relative;
+        z-index: 1;
+        flex: 1;
+        border: none;
+        background: transparent;
+        padding: 6px 14px;
+        font-family: "Inter", sans-serif;
+        font-size: 12px;
+        font-weight: 600;
+        color: rgba(255, 255, 255, 0.85);
+        cursor: pointer;
+        border-radius: 6px;
+        white-space: nowrap;
+        text-align: center;
+        transition: color 0.2s ease;
+      }
+      .env-btn.active {
+        color: var(--primary);
+      }
+      .session-badge {
+        display: inline-flex;
+        align-items: center;
+        gap: 7px;
+        background: rgba(255, 255, 255, 0.14);
+        border: 1px solid rgba(255, 255, 255, 0.25);
+        border-radius: 999px;
+        padding: 7px 12px;
+        color: #fff;
+        font-size: 12px;
+        cursor: pointer;
+      }
+      .session-badge .dot {
+        width: 7px;
+        height: 7px;
+        border-radius: 50%;
+        background: var(--accent);
+        animation: pulse 2s infinite;
+        flex-shrink: 0;
+      }
+      .session-id {
+        font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+        letter-spacing: 0.02em;
+      }
+      @keyframes pulse {
+        0% {
+          box-shadow: 0 0 0 0 rgba(238, 37, 39, 0.45);
+        }
+        70% {
+          box-shadow: 0 0 0 6px rgba(238, 37, 39, 0);
+        }
+        100% {
+          box-shadow: 0 0 0 0 rgba(238, 37, 39, 0);
+        }
+      }
+      .icon-btn {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        width: 32px;
+        height: 32px;
+        border-radius: 8px;
+        border: 1px solid rgba(255, 255, 255, 0.3);
+        background: transparent;
+        color: #fff;
+        cursor: pointer;
+        transition: background 0.15s ease;
+      }
+      .icon-btn:hover {
+        background: rgba(255, 255, 255, 0.15);
+      }
+      .icon-btn svg {
+        width: 16px;
+        height: 16px;
+      }
+      main {
+        flex: 1;
+        overflow-y: auto;
+        padding: 24px;
+        display: flex;
+        flex-direction: column;
+        gap: 12px;
+      }
+      .msg {
+        max-width: 70%;
+        padding: 10px 14px;
+        border-radius: 10px;
+        line-height: 1.45;
+        font-size: 14.5px;
+        white-space: pre-wrap;
+        word-wrap: break-word;
+      }
+      .msg.user {
+        align-self: flex-end;
+        background: var(--primary);
+        color: #fff;
+        border-bottom-right-radius: 3px;
+      }
+      .msg.bot {
+        align-self: flex-start;
+        background: var(--panel);
+        border: 1px solid var(--border);
+        border-bottom-left-radius: 3px;
+      }
+      .msg.system {
+        align-self: center;
+        background: transparent;
+        color: var(--muted);
+        font-size: 12px;
+        max-width: 90%;
+        text-align: center;
+      }
+      .msg.error {
+        align-self: center;
+        background: rgba(238, 37, 39, 0.08);
+        color: var(--error-ink);
+        border: 1px solid rgba(238, 37, 39, 0.25);
+        font-size: 13px;
+        max-width: 90%;
+      }
+      .msg.pending {
+        opacity: 0.6;
+      }
+      footer {
+        border-top: 1px solid var(--border);
+        background: #fff;
+        padding: 16px 24px;
+        display: flex;
+        gap: 10px;
+      }
+      footer textarea {
+        flex: 1;
+        resize: none;
+        background: var(--paper);
+        border: 1px solid var(--border);
+        color: var(--ink);
+        border-radius: 10px;
+        padding: 10px 12px;
+        font-size: 14px;
+        font-family: inherit;
+        height: 44px;
+        max-height: 120px;
+      }
+      footer textarea:focus {
+        outline: 2px solid var(--primary);
+        outline-offset: 1px;
+        border-color: var(--primary);
+      }
+      footer button {
+        background: var(--accent);
+        color: #fff;
+        border: none;
+        border-radius: 10px;
+        padding: 0 20px;
+        font-family: "Manrope", sans-serif;
+        font-size: 14px;
+        font-weight: 700;
+        cursor: pointer;
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+      }
+      footer button:hover:not(:disabled) {
+        background: #d31f21;
+      }
+      footer button:disabled {
+        opacity: 0.5;
+        cursor: not-allowed;
+      }
+      footer button svg {
+        width: 15px;
+        height: 15px;
+      }
+      button:focus-visible,
+      .env-btn:focus-visible,
+      .session-badge:focus-visible,
+      .icon-btn:focus-visible {
+        outline: 2px solid var(--accent);
+        outline-offset: 2px;
+      }
+      ::-webkit-scrollbar {
+        width: 8px;
+      }
+      ::-webkit-scrollbar-thumb {
+        background: var(--border);
+        border-radius: 4px;
+      }
+      @media (prefers-reduced-motion: reduce) {
+        .session-badge .dot {
+          animation: none;
+        }
+        .env-switch::before {
+          transition: none;
+        }
+      }
+      @media (max-width: 520px) {
+        header {
+          padding: 14px 16px;
+        }
+        main,
+        footer {
+          padding: 14px 16px;
+        }
+        .msg {
+          max-width: 85%;
+        }
+      }
+
+    </style>
+  </head>
+  <body>
+    <header>
+      <div>
+        <span class="brand-name">Chat</span>
+        <span class="brand-sub">Asistente virtual</span>
+      </div>
+      <div class="controls">
+        <div class="env-switch" id="envSwitch" data-active="prod">
+          <button
+            type="button"
+            class="env-btn"
+            data-env="local"
+            aria-pressed="false"
+          >
+            Local
+          </button>
+          <button
+            type="button"
+            class="env-btn"
+            data-env="prod"
+            aria-pressed="true"
+          >
+            Prod
+          </button>
+        </div>
+        <button
+          type="button"
+          class="session-badge"
+          id="sessionBadge"
+          title="Click para copiar el ID completo de la sesión"
+        >
+          <span class="dot"></span>
+          <span class="session-id" id="sessionIdLabel"></span>
+        </button>
+        <button
+          type="button"
+          class="icon-btn"
+          id="resetSessionBtn"
+          title="Nueva sesión"
+          aria-label="Nueva sesión"
+        >
+          <svg
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+          >
+            <path d="M23 4v6h-6" />
+            <path d="M1 20v-6h6" />
+            <path
+              d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"
+            />
+          </svg>
+        </button>
+      </div>
+    </header>
+
+    <main id="chatLog"></main>
+
+    <footer>
+      <textarea
+        id="messageInput"
+        placeholder="Escribí un mensaje... (Enter para enviar, Shift+Enter para salto de línea)"
+      ></textarea>
+      <button id="sendBtn" type="button">
+        Enviar
+        <svg
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="2"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+        >
+          <line x1="22" y1="2" x2="11" y2="13" />
+          <polygon points="22 2 15 22 11 13 2 9 22 2" />
+        </svg>
+      </button>
+    </footer>
+
+    <script>
+      const ENDPOINTS = {
+        local: "/api/chat",
+        prod: "https://qn1hw44iuf.execute-api.us-east-1.amazonaws.com/prod/chat",
+      };
+
+
+      const chatLog = document.getElementById("chatLog");
+      const messageInput = document.getElementById("messageInput");
+      const sendBtn = document.getElementById("sendBtn");
+      const sessionIdLabel = document.getElementById("sessionIdLabel");
+      const sessionBadge = document.getElementById("sessionBadge");
+      const resetSessionBtn = document.getElementById("resetSessionBtn");
+      const envSwitch = document.getElementById("envSwitch");
+      const envButtons = envSwitch.querySelectorAll(".env-btn");
+
+      function newSessionId() {
+        return crypto.randomUUID
+          ? crypto.randomUUID()
+          : "sess-" + Math.random().toString(36).slice(2);
+      }
+
+      let sessionId =
+        localStorage.getItem("chatbot_session_id") || newSessionId();
+      localStorage.setItem("chatbot_session_id", sessionId);
+
+      let env = localStorage.getItem("chatbot_env") || "prod";
+
+      function renderSession() {
+        sessionIdLabel.textContent = "#" + sessionId.slice(0, 8);
+        sessionBadge.title = "Sesión: " + sessionId + " (click para copiar)";
+      }
+      renderSession();
+
+      function renderEnv() {
+        envSwitch.dataset.active = env;
+        envButtons.forEach((btn) => {
+          const isActive = btn.dataset.env === env;
+          btn.classList.toggle("active", isActive);
+          btn.setAttribute("aria-pressed", String(isActive));
+        });
+      }
+      renderEnv();
+
+      envButtons.forEach((btn) => {
+        btn.addEventListener("click", () => {
+          env = btn.dataset.env;
+          localStorage.setItem("chatbot_env", env);
+          renderEnv();
+        });
+      });
+
+      sessionBadge.addEventListener("click", async () => {
+        try {
+          await navigator.clipboard.writeText(sessionId);
+          const original = sessionIdLabel.textContent;
+          sessionIdLabel.textContent = "Copiado";
+          setTimeout(() => {
+            sessionIdLabel.textContent = original;
+          }, 1200);
+        } catch {
+          /* clipboard no disponible en este contexto */
+        }
+      });
+
+      resetSessionBtn.addEventListener("click", () => {
+        sessionId = newSessionId();
+        localStorage.setItem("chatbot_session_id", sessionId);
+        renderSession();
+        chatLog.innerHTML = "";
+        addMessage("system", "Sesión reiniciada.");
+      });
+
+      function addMessage(role, text) {
+        const div = document.createElement("div");
+        div.className = "msg " + role;
+        div.textContent = text;
+        chatLog.appendChild(div);
+        chatLog.scrollTop = chatLog.scrollHeight;
+        return div;
+      }
+
+      async function callChat(message) {
+        const res = await fetch(ENDPOINTS[env], {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ session_id: sessionId, message }),
+        });
+        const data = await res.json();
+        if (!res.ok) {
+          throw new Error(data.error || `Error ${res.status}`);
+        }
+        return data.reply;
+      }
+
+      async function sendMessage() {
+        const text = messageInput.value.trim();
+        if (!text) return;
+
+        messageInput.value = "";
+        addMessage("user", text);
+        sendBtn.disabled = true;
+        const pending = addMessage("bot pending", "Escribiendo...");
+
+        try {
+          const reply = await callChat(text);
+          pending.textContent = reply;
+          pending.className = "msg bot";
+        } catch (err) {
+          pending.remove();
+          const envLabel = env === "local" ? "Local" : "Producción";
+          addMessage(
+            "error",
+            "Error: " +
+              err.message +
+              ` — revisá que el entorno "${envLabel}" esté disponible.`,
+          );
+        } finally {
+          sendBtn.disabled = false;
+          messageInput.focus();
+        }
+      }
+
+      sendBtn.addEventListener("click", sendMessage);
+      messageInput.addEventListener("keydown", (e) => {
+        if (e.key === "Enter" && !e.shiftKey) {
+          e.preventDefault();
+          sendMessage();
+        }
+      });
+
+      addMessage(
+        "system",
+        "Sesión iniciada. Escribí un mensaje para probar el asistente.",
+      );
+    </script>
+  </body>
+</html>

@@ -1,0 +1,17 @@
+venv/
+.venv/
+client/
+test/
+.aws-sam/
+.git/
+.env
+__pycache__/
+*.pyc
+.pytest_cache/
+.coverage
+htmlcov/
+requirements-dev.txt
+docker-compose.yaml
+Dockerfile
+README.md
+samconfig.toml

@@ -1,0 +1,35 @@
+# Secretos — .env tiene la GEMINI_API_KEY.
+# `.env` solo matchea el nombre exacto: sin `.env.*` un `.env.local` se versiona.
+.env
+.env.*
+!.env.example
+
+# Python
+__pycache__/
+*.pyc
+*.pyo
+venv/
+.venv/
+*.egg-info/
+
+# Tests y cobertura
+.pytest_cache/
+.coverage
+.coverage.*
+coverage.xml
+htmlcov/
+
+# AWS SAM
+.aws-sam/
+packaged.yaml
+
+# Editores
+.vscode/
+.idea/
+
+# Sistema operativo (esta carpeta vive en OneDrive: genera desktop.ini)
+Thumbs.db
+desktop.ini
+.DS_Store
+
+README.md
