@@ -52,3 +52,20 @@ services:
     depends_on:
       table-init:
         condition: service_completed_successfully
+
+  # Misma imagen, otro handler: el RIE toma el handler del CMD, así que se sobreescribe.
+  history-function:
+    build: .
+    command: ["src.handlers.history_handler.lambda_handler"]
+    ports:
+      - "9001:8080"
+    environment:
+      - AWS_ACCESS_KEY_ID=${AWS_ACCESS_KEY_ID:-local}
+      - AWS_SECRET_ACCESS_KEY=${AWS_SECRET_ACCESS_KEY:-local}
+      - AWS_REGION=${AWS_REGION:-us-east-1}
+      - AWS_DEFAULT_REGION=${AWS_DEFAULT_REGION:-us-east-1}
+      - SESSIONS_TABLE_NAME=ChatSessions
+      - DYNAMODB_ENDPOINT_URL=http://dynamodb-local:8000
+    depends_on:
+      table-init:
+        condition: service_completed_successfully

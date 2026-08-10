@@ -57,6 +57,23 @@ Resources:
             Path: /chat
             Method: POST
 
+  HistoryFunction:
+    Type: AWS::Serverless::Function # Lambda de solo lectura del historial
+    Properties:
+      FunctionName: chat-history
+      CodeUri: .
+      Handler: src.handlers.history_handler.lambda_handler
+      Policies:
+        - DynamoDBReadPolicy:
+            TableName: !Ref ChatSessionsTable
+      Events:
+        HistoryEndpoint:
+          Type: HttpApi
+          Properties:
+            ApiId: !Ref ChatApi
+            Path: /chat/{session_id}
+            Method: GET
+
   AnalyticsProcessorFunction:
     Type: AWS::Serverless::Function
     Properties:
@@ -146,6 +163,9 @@ Outputs:
   ChatEndpoint:
     Description: URL del endpoint de chat
     Value: !Sub "https://${ChatApi}.execute-api.${AWS::Region}.amazonaws.com/prod/chat"
+  HistoryEndpoint:
+    Description: URL para leer el historial de una sesión (GET)
+    Value: !Sub "https://${ChatApi}.execute-api.${AWS::Region}.amazonaws.com/prod/chat/{session_id}"
   ChatEventsQueueUrl:
     Value: !Ref ChatEventsQueue
   ClientUrl:

@@ -431,6 +431,8 @@
           env = btn.dataset.env;
           localStorage.setItem("chatbot_env", env);
           renderEnv();
+          // Cada entorno tiene su propia tabla, así que el historial se recarga.
+          loadHistory();
         });
       });
 
@@ -462,6 +464,47 @@
         chatLog.appendChild(div);
         chatLog.scrollTop = chatLog.scrollHeight;
         return div;
+      }
+
+      async function fetchHistory() {
+        const url =
+          ENDPOINTS[env] + "/" + encodeURIComponent(sessionId);
+        const res = await fetch(url);
+        const data = await res.json();
+        if (!res.ok) {
+          throw new Error(data.error || `Error ${res.status}`);
+        }
+        return data.messages || [];
+      }
+
+      // Se ejecuta al cargar la página: el session_id vive en localStorage, así que
+      // tras un refresh se vuelve a pedir la conversación que ya está en DynamoDB.
+      async function loadHistory() {
+        chatLog.innerHTML = "";
+        const loading = addMessage("system", "Cargando conversación...");
+
+        let messages;
+        try {
+          messages = await fetchHistory();
+        } catch (err) {
+          loading.remove();
+          addMessage("error", "No se pudo cargar el historial: " + err.message);
+          return;
+        }
+
+        loading.remove();
+
+        if (!messages.length) {
+          addMessage(
+            "system",
+            "Sesión iniciada. Escribí un mensaje para probar el asistente.",
+          );
+          return;
+        }
+
+        messages.forEach((m) => {
+          addMessage(m.role === "user" ? "user" : "bot", m.content);
+        });
       }
 
       async function callChat(message) {
@@ -513,10 +556,7 @@
         }
       });
 
-      addMessage(
-        "system",
-        "Sesión iniciada. Escribí un mensaje para probar el asistente.",
-      );
-    </script>
+      loadHistory();
+</script>
   </body>
 </html>
